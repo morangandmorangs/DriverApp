@@ -85,6 +85,7 @@ function RootNavigator() {
         <Stack.Protected guard={signedIn && session.canOperate}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="job/[id]" options={{ title: 'Delivery' }} />
+          <Stack.Screen name="wallet" options={{ title: 'Wallet' }} />
         </Stack.Protected>
         <Stack.Protected guard={signedIn && !session.canOperate}>
           <Stack.Screen name="hold" options={{ title: 'Your account' }} />

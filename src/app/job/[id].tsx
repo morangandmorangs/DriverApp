@@ -36,7 +36,7 @@ export default function JobDetailScreen() {
   }
 
   // Directions go to the next stop only: the shop until the order is collected, then the door.
-  const toShop = d.stage === 'available' || d.stage === 'accepted';
+  const toShop = d.stage === 'offered' || d.stage === 'available' || d.stage === 'accepted';
   const nextUrl = toShop ? d.navigation?.toShop : d.stage === 'picked_up' ? d.navigation?.toCustomer : undefined;
   const next = nextUrl ? { url: nextUrl, label: toShop ? 'Navigate to the shop' : 'Navigate to the customer' } : null;
 
@@ -76,7 +76,7 @@ export default function JobDetailScreen() {
             </AppText>
           ) : null}
         </View>
-        {d.stage !== 'available' ? (
+        {d.stage !== 'available' && d.stage !== 'offered' ? (
           <View style={styles.progress}>
             <DeliveryProgress stage={d.stage} />
           </View>

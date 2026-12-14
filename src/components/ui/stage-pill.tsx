@@ -7,6 +7,7 @@ import { AppText } from './app-text';
 
 /** Every stage carries a text label, so colour is never the only signal. */
 const stageStyle: Record<DeliveryStage, { label: string; bg: PaletteColor; fg: PaletteColor }> = {
+  offered: { label: 'New offer', bg: 'accentTint', fg: 'accentInk' },
   available: { label: 'Available', bg: 'warningTint', fg: 'warning' },
   accepted: { label: 'Go to shop', bg: 'infoTint', fg: 'info' },
   picked_up: { label: 'On the way', bg: 'successTint', fg: 'success' },

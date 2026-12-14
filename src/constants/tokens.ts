@@ -9,6 +9,8 @@ export const palette = {
   brand: '#1E4D3A',
   /** The hero band behind the greeting and the sign-in header. */
   brandDeep: '#163A2C',
+  /** The light end of the brand gradient on a pill primary button. */
+  brandGlow: '#2F7D55',
   brandTint: '#E6F0E1',
   accent: '#F4B23E',
   accentInk: '#2A1A04',
@@ -27,6 +29,8 @@ export const palette = {
   live: '#7BE0A0',
   border: '#DEDCD5',
   hairline: '#ECEAE3',
+  /** The dim layer behind a sheet that asks for an answer, such as a delivery offer. */
+  scrim: 'rgba(22, 30, 26, 0.55)',
   danger: '#B3321F',
   dangerTint: '#F8E3DE',
   warning: '#8A5A0B',

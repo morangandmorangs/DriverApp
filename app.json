@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Local Mart Driver",
+    "name": "Local Mart Delivery Partner",
     "slug": "DriverApp",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -34,6 +34,7 @@
         }
       ],
       "expo-secure-store",
+      ["expo-notifications", { "defaultChannel": "orders", "color": "#1E4D3A" }],
       "expo-web-browser",
       "@react-native-firebase/app",
       "@react-native-firebase/auth",
@@ -50,7 +51,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Local Mart Driver uses your location to put the nearest deliveries first and show how far each one is."
+          "locationWhenInUsePermission": "Local Mart Delivery Partner uses your location to put the nearest deliveries first and show how far each one is."
         }
       ]
     ],

@@ -69,6 +69,17 @@ export async function advance(id: string): Promise<void> {
   deliveries = deliveries.map((d) => (d.id === id ? { ...d, ...next } : d));
 }
 
+export async function reject(id: string): Promise<void> {
+  await wait();
+  const delivery = deliveries.find((d) => d.id === id);
+  if (!delivery) throw new ApiError(404, 'This delivery no longer exists.');
+  if (delivery.stage !== 'available' && delivery.stage !== 'offered' && delivery.stage !== 'accepted') {
+    throw refuse("This delivery can't be turned down.");
+  }
+  // Gone for this driver; the server would offer it to the next one.
+  deliveries = deliveries.filter((d) => d.id !== id);
+}
+
 export async function setOnline(next: boolean): Promise<{ online: boolean }> {
   await wait();
   if (!next && deliveries.some(isActive)) throw refuse('Finish your current delivery before going offline.');

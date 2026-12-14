@@ -1,4 +1,5 @@
-import { StyleSheet, View } from 'react-native';
+import { Link } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Avatar } from '@/components/ui/avatar';
@@ -51,6 +52,21 @@ export default function ProfileScreen() {
         </View>
       </Card>
 
+      <Link href="/wallet" asChild>
+        <Pressable accessibilityRole="link" className="active:opacity-70">
+          <Card style={styles.walletRow}>
+            <IconBadge name="wallet" tone="brand" size={44} />
+            <View style={styles.fill}>
+              <AppText variant="bodyBold">Wallet</AppText>
+              <AppText variant="caption" color="textMuted">
+                Earnings are held 48 hours after delivery, then paid to your bank.
+              </AppText>
+            </View>
+            <Icon name="chevron-right" size={20} color="textMuted" />
+          </Card>
+        </Pressable>
+      </Link>
+
       <SectionHeader title="Earnings" />
       <Card style={styles.list}>
         {done.length === 0 ? (
@@ -89,6 +105,7 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, minWidth: 0 },
+  walletRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   profile: { alignItems: 'center', paddingTop: space.xl },
   center: { alignItems: 'center', gap: 2 },
   approved: {

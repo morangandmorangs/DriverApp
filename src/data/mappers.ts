@@ -13,6 +13,7 @@ export type DeliveryDto = {
   payout: number;
   readyAt?: string;
   deliveredAt?: string;
+  offerExpiresAt?: string;
   pickup?: { lat: number; lng: number };
   shopPhotoUrl?: string;
   dropoff?: { lat: number; lng: number };
@@ -34,6 +35,7 @@ export const toDelivery = (d: DeliveryDto): Delivery => ({
   payoutMinor: toMinor(d.payout),
   readyAt: d.readyAt,
   deliveredAt: d.deliveredAt,
+  offerExpiresAt: d.offerExpiresAt,
   distanceKm: d.trip ? Math.round(((d.trip.toShop?.km ?? 0) + d.trip.toCustomer.km) * 10) / 10 : undefined,
   shopPhotoUrl: d.shopPhotoUrl,
   trip: d.trip,

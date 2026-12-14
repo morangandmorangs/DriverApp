@@ -11,7 +11,7 @@ const steps = [
   { label: 'Delivered', reachedAt: 3 },
 ];
 
-const stageIndex: Record<DeliveryStage, number> = { available: 0, accepted: 1, picked_up: 2, delivered: 3 };
+const stageIndex: Record<DeliveryStage, number> = { offered: 0, available: 0, accepted: 1, picked_up: 2, delivered: 3 };
 
 /** Accepted → picked up → delivered, with each reached step ticked and its label in words. */
 export function DeliveryProgress({ stage }: { stage: DeliveryStage }) {

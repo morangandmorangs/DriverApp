@@ -54,7 +54,7 @@ export function JobCard({ delivery }: { delivery: Delivery }) {
             <Meta icon="package" text={`${count} ${count === 1 ? 'item' : 'items'}`} />
             {delivery.distanceKm != null ? <Meta icon="navigation" text={`${delivery.distanceKm} km`} /> : null}
             {delivery.trip && delivery.stage !== 'delivered' ? <Meta icon="clock" text={`About ${delivery.trip.etaMinutes} min`} /> : null}
-            {delivery.stage === 'available' ? (
+            {delivery.stage === 'available' || delivery.stage === 'offered' ? (
               <Meta icon="clock" text={`Ready ${timeAgo(delivery.readyAt).toLowerCase()}`} />
             ) : null}
             {delivery.stage === 'delivered' && delivery.deliveredAt ? (

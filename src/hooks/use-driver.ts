@@ -29,10 +29,12 @@ export function useDriver(): DriverState {
 
 /** How often the open app re-reads deliveries, so a newly ready order shows up without a manual refresh. */
 const POLL_MS = 15_000;
+/** While online, a delivery offer lasts only about half a minute, so look often. Push is the faster path when it works. */
+const ONLINE_POLL_MS = 5_000;
 
 /** Keeps deliveries in sync while the app is open: now, on an interval, and whenever it returns to the foreground. */
 export function useDriverSync() {
-  useQuery({ ...deliveriesQuery, refetchInterval: POLL_MS });
+  useQuery({ ...deliveriesQuery, refetchInterval: (query) => (query.state.data?.online ? ONLINE_POLL_MS : POLL_MS) });
 }
 
 const isToday = (iso?: string) => iso != null && new Date(iso).toDateString() === new Date().toDateString();
@@ -44,6 +46,8 @@ export function useDashboard() {
   return {
     online,
     active: deliveries.find(isActive),
+    /** A delivery offered to this driver alone, waiting for their answer. */
+    offer: deliveries.find((d) => d.stage === 'offered'),
     available: deliveries.filter((d) => d.stage === 'available'),
     done,
     doneToday,

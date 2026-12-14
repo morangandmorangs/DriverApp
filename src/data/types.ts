@@ -1,8 +1,9 @@
 /**
  * Delivery stages as the driver sees them. They map onto the order statuses the merchant app
- * uses: available = ready, accepted = ready + assigned, picked_up = out_for_delivery.
+ * uses: offered = ready and offered to this driver alone (they have until `offerExpiresAt` to accept
+ * or reject), available = ready and open to every online driver, accepted = ready + assigned, picked_up = out_for_delivery.
  */
-export type DeliveryStage = 'available' | 'accepted' | 'picked_up' | 'delivered';
+export type DeliveryStage = 'offered' | 'available' | 'accepted' | 'picked_up' | 'delivered';
 
 /** One stretch of a trip: estimated road kilometres and minutes. */
 export type TripLeg = { km: number; minutes: number };
@@ -40,6 +41,8 @@ export type Delivery = {
   navigation?: { toShop?: string; toCustomer?: string };
   readyAt?: string;
   deliveredAt?: string;
+  /** For an `offered` delivery: when the offer lapses and goes to the next driver (ISO time). */
+  offerExpiresAt?: string;
 };
 
 export type DriverState = {

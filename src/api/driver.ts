@@ -106,6 +106,15 @@ export const advanceDeliveryMutation: Options<void, string> = {
   onSettled: () => queryClient.invalidateQueries({ queryKey: driverKeys.deliveries }),
 };
 
+/** Turning a delivery down passes it to the next driver; re-read whatever the outcome. */
+export const rejectDeliveryMutation: Options<void, string> = {
+  mutationFn: async (id) => {
+    if (useMock) return mock.reject(id);
+    await apiRequest(`/drivers/me/deliveries/${id}/reject`, { method: 'POST' });
+  },
+  onSettled: () => queryClient.invalidateQueries({ queryKey: driverKeys.deliveries }),
+};
+
 export const setOnlineMutation: Options<{ online: boolean }, boolean> = {
   mutationFn: async (online) =>
     useMock

@@ -1,10 +1,13 @@
 import { Tabs } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { OfferSheet } from '@/components/jobs/offer-sheet';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { palette, radii, typography } from '@/constants/tokens';
 import { useDashboard, useDriverSync } from '@/hooks/use-driver';
+import { useDriverHeartbeat } from '@/lib/driver-heartbeat';
 import { useDriverPosition } from '@/lib/driver-position';
+import { usePushRegistration } from '@/lib/push';
 
 function TabIcon({ name, focused }: { name: IconName; focused: boolean }) {
   return (
@@ -16,9 +19,12 @@ function TabIcon({ name, focused }: { name: IconName; focused: boolean }) {
 
 export default function TabsLayout() {
   useDriverSync();
+  usePushRegistration();
   const { available, online } = useDashboard();
   useDriverPosition(online);
+  useDriverHeartbeat(online);
   return (
+    <>
     <Tabs
       screenOptions={{
         headerTitleStyle: typography.h2,
@@ -45,6 +51,8 @@ export default function TabsLayout() {
       />
       <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: ({ focused }) => <TabIcon name="user" focused={focused} /> }} />
     </Tabs>
+    <OfferSheet />
+    </>
   );
 }
 

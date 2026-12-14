@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, type ImageSourcePropType, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { palette, radii, space } from '@/constants/tokens';
@@ -9,36 +9,20 @@ import { Icon, type IconName } from './icon';
 
 /**
  * The brand-coloured band at the top of Home and the sign-in screens. It draws under the status bar, so
- * the screen using it hides its navigation header.
+ * the screen using it hides its navigation header. `overlap` adds room at the bottom for a sheet pulled up
+ * over its edge; `art` is a transparent picture drawn at the right, with its foot just above that sheet.
  */
-export function Hero({ children }: { children: ReactNode }) {
+export function Hero({ children, overlap = 0, art }: { children: ReactNode; overlap?: number; art?: ImageSourcePropType }) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.hero, { paddingTop: insets.top + space.lg }]}>
+    <View style={[styles.hero, { paddingTop: insets.top + space.lg, paddingBottom: space.xl + overlap }]}>
       {/* Two soft rings, for depth. */}
       <View style={[styles.ring, styles.ringLarge]} />
       <View style={[styles.ring, styles.ringSmall]} />
+      {/* Transparent artwork on the right, behind the content. Decorative, so hidden from screen readers. */}
+      {art ? <Image source={art} style={styles.art} resizeMode="contain" accessible={false} /> : null}
       {children}
     </View>
-  );
-}
-
-/** The sign-in header: the app's mark, its name and one line on what it is for. */
-export function AuthHero({ icon, title, subtitle }: { icon: IconName; title: string; subtitle: string }) {
-  return (
-    <Hero>
-      <View style={styles.mark}>
-        <Icon name={icon} size={28} color="accentInk" />
-      </View>
-      <View style={styles.authText}>
-        <AppText variant="hero" color="onBrand">
-          {title}
-        </AppText>
-        <AppText variant="body" color="onBrandMuted">
-          {subtitle}
-        </AppText>
-      </View>
-    </Hero>
   );
 }
 
@@ -68,18 +52,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   ring: { position: 'absolute', borderRadius: radii.full, backgroundColor: palette.onBrandFaint },
+  art: { position: 'absolute', right: -space.md, bottom: radii.sheet - space.sm, width: 200, height: 133 },
   ringLarge: { width: 260, height: 260, top: -90, right: -80 },
   ringSmall: { width: 140, height: 140, bottom: -60, left: -40 },
-  mark: {
-    width: 56,
-    height: 56,
-    borderRadius: radii.card,
-    backgroundColor: palette.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: space.sm,
-  },
-  authText: { gap: space.xs, paddingBottom: space.sm },
   stat: {
     flex: 1,
     minWidth: 0,

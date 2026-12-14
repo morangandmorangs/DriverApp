@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 
 import { errorMessage } from '@/api/errors';
+import { unregisterDevice } from '@/lib/push';
 import {
   googleLoginMutation,
   loginMutation,
@@ -54,6 +55,8 @@ async function run<T>(promise: Promise<T>): Promise<T> {
 const { dispatch } = store;
 
 export const signOut = async () => {
+  // First, while still signed in: stop this driver's alerts reaching this phone.
+  await unregisterDevice();
   dispatch(signedOut());
 };
 

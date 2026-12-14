@@ -1,16 +1,21 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
-import { palette, radii, sizes, space } from '@/constants/tokens';
+import { palette, radii, shadows, sizes, space } from '@/constants/tokens';
 
 import { AppText } from './app-text';
 import { Icon, type IconName } from './icon';
 
-type Variant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'danger';
+type Variant = 'primary' | 'accent' | 'secondary' | 'tonal' | 'outline' | 'ghost' | 'danger';
 
 const variants = {
   primary: { bg: palette.brand, fg: 'onBrand', border: palette.brand },
   accent: { bg: palette.accent, fg: 'accentInk', border: palette.accent },
   secondary: { bg: palette.surface, fg: 'brand', border: palette.border },
+  /** Brand tint with a brand outline: the other way forward on a screen, e.g. "Create a shop account". */
+  tonal: { bg: palette.brandTint, fg: 'brand', border: palette.brand },
+  /** White with a brand outline: the quieter way forward, e.g. "Sign in to your account". */
+  outline: { bg: palette.surface, fg: 'brand', border: palette.brand },
   ghost: { bg: palette.transparent, fg: 'brand', border: palette.transparent },
   danger: { bg: palette.surface, fg: 'danger', border: palette.dangerTint },
 } as const;
@@ -25,9 +30,11 @@ export function Button({
   variant = 'primary',
   size = 'md',
   icon,
+  leadingIcon,
   loading = false,
   disabled = false,
   flex = false,
+  pill = false,
 }: {
   label: string;
   onPress: () => void;
@@ -35,12 +42,17 @@ export function Button({
   size?: 'md' | 'lg';
   /** Drawn after the label, e.g. an arrow on a "go on" button. */
   icon?: IconName;
+  /** Drawn before the label, for what the button is about, e.g. a shop on "Create a shop account". */
+  leadingIcon?: IconName;
   loading?: boolean;
   disabled?: boolean;
   flex?: boolean;
+  /** Fully rounded ends; a tonal button loses its outline and a primary one gains a soft shadow. */
+  pill?: boolean;
 }) {
   const v = variants[variant];
   const inactive = disabled || loading;
+  const gradient = pill && variant === 'primary';
   return (
     <Pressable
       accessibilityRole="button"
@@ -52,13 +64,25 @@ export function Button({
         styles.base,
         size === 'lg' && styles.large,
         { backgroundColor: v.bg, borderColor: v.border },
+        pill && styles.pill,
+        pill && variant === 'tonal' && styles.flat,
+        pill && variant === 'primary' && !inactive && shadows.raised,
         inactive && styles.inactive,
         flex && styles.flex,
       ]}>
+      {gradient ? (
+        <LinearGradient
+          colors={[palette.brandGlow, palette.brand, palette.brandDeep]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.gradient}
+        />
+      ) : null}
       {loading ? (
         <ActivityIndicator color={palette[v.fg]} />
       ) : (
         <View style={styles.content}>
+          {leadingIcon ? <Icon name={leadingIcon} size={20} color={v.fg} /> : null}
           <AppText variant="button" color={v.fg}>
             {label}
           </AppText>
@@ -79,6 +103,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   large: { minHeight: sizes.touchLarge, borderRadius: radii.card },
+  pill: { borderRadius: radii.full },
+  gradient: { ...StyleSheet.absoluteFill, borderRadius: radii.full },
+  flat: { borderColor: palette.transparent },
   content: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   inactive: { opacity: 0.45 },
   flex: { flex: 1 },
