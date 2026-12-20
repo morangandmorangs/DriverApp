@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   Banknote,
+  Bell,
   Bike,
   Check,
   ChevronRight,
@@ -37,6 +38,7 @@ import { palette, sizes, type PaletteColor } from '@/constants/tokens';
 const icons = {
   'arrow-right': ArrowRight,
   banknote: Banknote,
+  bell: Bell,
   bike: Bike,
   check: Check,
   'check-circle': CircleCheck,

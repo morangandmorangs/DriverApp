@@ -5,7 +5,14 @@ import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { space } from '@/constants/tokens';
+import { useNow } from '@/hooks/use-now';
 import { otpErrorMessage, phoneOtpAvailable, sendOtp, type OtpChallenge } from '@/lib/phone-auth';
+
+/** How long after a code is sent before another can be asked for (Firebase also limits how often it texts). */
+export const RESEND_AFTER_MS = 30_000;
+
+/** 27 → "0:27". */
+export const formatWait = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
 /**
  * Text-message code sign-in for a number the caller already collected. Sends the code, asks for it, then
@@ -27,16 +34,24 @@ export function PhoneOtpFlow({
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sentAt, setSentAt] = useState(0);
+  const [resent, setResent] = useState(false);
+  const now = useNow(1000);
+  const resendIn = Math.max(0, Math.ceil((sentAt + RESEND_AFTER_MS - now) / 1000));
 
   if (!phoneOtpAvailable) return null;
 
   async function send() {
     if (!phone) return;
+    const resending = challenge !== null;
     setBusy(true);
     setError(null);
+    setResent(false);
     try {
       setChallenge(await sendOtp(phone));
       setCode('');
+      setSentAt(Date.now());
+      setResent(resending);
     } catch (e) {
       setError(otpErrorMessage(e));
     } finally {
@@ -62,12 +77,28 @@ export function PhoneOtpFlow({
     <View style={styles.wrap}>
       {challenge ? (
         <>
-          <AppText variant="caption" color="textMuted">
-            Enter the 6-digit code we texted to {phone}.
+          <AppText variant="cardTitle" accessibilityRole="header">
+            SMS verification
           </AppText>
-          <TextField label="Text message code" value={code} onChangeText={setCode} keyboardType="number-pad" autoComplete="sms-otp" maxLength={6} />
+          <AppText variant="caption" color="textMuted">
+            {resent ? `We sent a new OTP to ${phone}. Use the latest one.` : `Enter the 6-digit OTP sent to ${phone}.`}
+          </AppText>
+          <TextField
+            label="One-time password (OTP)"
+            value={code}
+            onChangeText={(text) => setCode(text.replace(/\D/g, '').slice(0, 6))}
+            keyboardType="number-pad"
+            autoComplete="sms-otp"
+            maxLength={6}
+          />
           <Button label="Verify and continue" loading={busy} disabled={disabled || code.trim().length !== 6} onPress={() => void verify()} />
-          <Button label="Use a different number" variant="secondary" disabled={busy} onPress={() => { setChallenge(null); setError(null); }} />
+          <Button
+            label={resendIn > 0 ? `Resend OTP in ${formatWait(resendIn)}` : 'Resend OTP'}
+            variant="ghost"
+            disabled={busy || resendIn > 0}
+            onPress={() => void send()}
+          />
+          <Button label="Use a different number" variant="secondary" disabled={busy} onPress={() => { setChallenge(null); setError(null); setResent(false); }} />
         </>
       ) : (
         <Button label={label} variant="secondary" loading={busy} disabled={disabled || phone === null} onPress={() => void send()} />

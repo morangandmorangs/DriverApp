@@ -1,6 +1,8 @@
 import { Link } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
+import { errorMessage } from '@/api/errors';
 import { AppText } from '@/components/ui/app-text';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -12,6 +14,8 @@ import { SectionHeader } from '@/components/ui/section-header';
 import { formatMoney } from '@/config/app-config';
 import { palette, radii, space } from '@/constants/tokens';
 import { signOut, useSession } from '@/data/session';
+import { confirmDeleteAccount } from '@/lib/delete-account';
+import { sendTestAlert } from '@/lib/push';
 import { useDashboard } from '@/hooks/use-driver';
 import { timeAgo } from '@/utils/time';
 
@@ -29,6 +33,18 @@ function Stat({ label, value }: { label: string; value: string }) {
 export default function ProfileScreen() {
   const { done, earnedMinor } = useDashboard();
   const { name, email } = useSession();
+  const [testing, setTesting] = useState(false);
+
+  async function testAlerts() {
+    setTesting(true);
+    try {
+      Alert.alert('Test alert', await sendTestAlert());
+    } catch (e) {
+      Alert.alert('Test alert', errorMessage(e, 'Could not send a test alert. Try again.'));
+    } finally {
+      setTesting(false);
+    }
+  }
   return (
     <Screen>
       <Card style={styles.profile}>
@@ -67,6 +83,17 @@ export default function ProfileScreen() {
         </Pressable>
       </Link>
 
+      <Card style={styles.walletRow}>
+        <IconBadge name="bell" tone="brand" size={44} />
+        <View style={styles.fill}>
+          <AppText variant="bodyBold">Test alerts</AppText>
+          <AppText variant="caption" color="textMuted">
+            Check that new delivery offers will ring this phone.
+          </AppText>
+        </View>
+        <Button label="Send" variant="secondary" loading={testing} onPress={() => void testAlerts()} />
+      </Card>
+
       <SectionHeader title="Earnings" />
       <Card style={styles.list}>
         {done.length === 0 ? (
@@ -99,6 +126,7 @@ export default function ProfileScreen() {
         </View>
       </Card>
       <Button label="Sign out" variant="danger" icon="logout" onPress={() => void signOut()} />
+      <Button label="Delete account" variant="ghost" onPress={confirmDeleteAccount} />
     </Screen>
   );
 }

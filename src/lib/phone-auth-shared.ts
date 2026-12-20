@@ -21,16 +21,16 @@ export function otpErrorMessage(e: unknown): string {
     case 'auth/too-many-requests':
       return 'Too many attempts. Wait a while and try again.';
     case 'auth/invalid-verification-code':
-      return 'That code is not right. Check the text message and try again.';
+      return 'That OTP is not right. Check the SMS and try again.';
     case 'auth/code-expired':
     case 'auth/session-expired':
-      return 'That code has expired. Ask for a new one.';
+      return 'That OTP has expired. Ask for a new one.';
     case 'auth/quota-exceeded':
-      return 'Text messages are unavailable right now. Try again later.';
+      return 'OTP messages cannot be sent right now. Try again later.';
     case 'auth/network-request-failed':
       return 'No connection. Check your internet and try again.';
     case 'auth/operation-not-allowed':
-      return 'Text-message sign-in is not enabled for this region yet.';
+      return 'OTP sign-in is not enabled for this region yet.';
     default:
       return e instanceof Error && e.message ? e.message : 'Something went wrong. Try again.';
   }

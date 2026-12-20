@@ -61,7 +61,11 @@ export const loginMutation: Options<LoginResult, { email: string; password: stri
     useMock ? mock.signIn(body.email) : (await apiRequest<Envelope<LoginResult>>('/drivers/login', { method: 'POST', body })).data,
 };
 
-export const registerMutation: Options<LoginResult, { name: string; email: string; password: string; phoneNumber: string }> = {
+/** `phoneIdToken` is a Firebase phone-OTP ID token proving `phoneNumber`; the server then stores it as verified. */
+export const registerMutation: Options<
+  LoginResult,
+  { name: string; email: string; password: string; phoneNumber: string; phoneIdToken?: string }
+> = {
   mutationFn: async (body) =>
     useMock ? mock.signIn(body.email, body.name) : (await apiRequest<Envelope<LoginResult>>('/drivers/register', { method: 'POST', body })).data,
 };

@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
-import { apiRequest } from '@/api/client';
+import { apiRequest, type Envelope } from '@/api/client';
 import { palette } from '@/constants/tokens';
 
 /**
@@ -82,6 +82,36 @@ export async function unregisterDevice() {
   } catch {
     // Offline at sign-out: the next sign-in on this phone takes the token over.
   }
+}
+
+/** What the backend's test alert did (`POST /notifications/test`). */
+interface TestAlertResult {
+  devices: number;
+  sent: number;
+  failed: number;
+  errors: string[];
+}
+
+/**
+ * Registers this phone again and asks the backend to send it a test alert, then says in words what happened,
+ * so a new build can be checked on a real phone. Throws only when the server can't be reached or answers
+ * an error (Firebase not set up there); show that with `errorMessage`.
+ */
+export async function sendTestAlert(): Promise<string> {
+  if (Platform.OS !== 'android') return 'Alerts work only in the Android app.';
+  const token = await deviceToken();
+  if (!token) {
+    const { granted } = await Notifications.getPermissionsAsync().catch(() => ({ granted: false }));
+    return granted
+      ? "This phone couldn't get an alert address from Firebase. Check the app's google-services.json and Firebase project."
+      : "Notifications are off for this app. Turn them on in your phone's Settings, then try again.";
+  }
+  registeredToken = token;
+  await apiRequest('/notifications/token', { method: 'POST', body: { token, platform: Platform.OS } });
+  const { data } = await apiRequest<Envelope<TestAlertResult>>('/notifications/test', { method: 'POST' });
+  if (data.sent > 0) return 'Sent. A "Test alert" notification should appear within a few seconds.';
+  if (data.devices === 0) return "This phone isn't registered for alerts yet. Try again.";
+  return `Firebase refused the alert (${data.errors.join(', ') || 'no reason given'}). Check that the server and the app use the same Firebase project.`;
 }
 
 /** Opens the delivery a tapped alert is about. */

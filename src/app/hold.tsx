@@ -10,6 +10,7 @@ import { IconBadge, type Tone } from '@/components/ui/icon-badge';
 import { Screen } from '@/components/ui/screen';
 import { palette, radii, space } from '@/constants/tokens';
 import { refreshProfile, signOut, useSession } from '@/data/session';
+import { confirmDeleteAccount } from '@/lib/delete-account';
 
 const copy: Record<string, { title: string; body: string; icon: IconName; tone: Tone }> = {
   'pending-documents': {
@@ -87,6 +88,7 @@ export default function HoldScreen() {
       {needsDocuments ? <DocumentsForm /> : null}
       <Button label="Check my status" variant={needsDocuments ? 'secondary' : 'primary'} onPress={check} loading={busy} />
       <Button label="Sign out" variant="secondary" onPress={() => void signOut()} disabled={busy} />
+      <Button label="Delete account" variant="ghost" onPress={confirmDeleteAccount} disabled={busy} />
     </Screen>
   );
 }

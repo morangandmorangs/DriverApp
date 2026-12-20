@@ -18,9 +18,10 @@ export function TextField({
   prefix,
   suffix,
   hint,
+  error,
   pill = false,
   ...rest
-}: TextInputProps & { label: string; icon?: IconName; prefix?: string; suffix?: string; hint?: string; pill?: boolean }) {
+}: TextInputProps & { label: string; icon?: IconName; prefix?: string; suffix?: string; hint?: string; error?: string | null; pill?: boolean }) {
   const [hidden, setHidden] = useState(true);
   const [focused, setFocused] = useState(false);
   const isPassword = secureTextEntry === true;
@@ -30,7 +31,7 @@ export function TextField({
       <AppText variant={pill ? 'captionBold' : 'label'} color={pill ? 'text' : 'textMuted'}>
         {label}
       </AppText>
-      <View style={[styles.field, pill && styles.pill, focused && styles.focused]}>
+      <View style={[styles.field, pill && styles.pill, focused && styles.focused, error ? styles.invalid : null]}>
         {icon ? <Icon name={icon} size={20} color={focused ? 'brand' : 'textMuted'} /> : null}
         {prefix ? (
           <AppText variant="bodyBold" color="textMuted">
@@ -71,7 +72,11 @@ export function TextField({
           </Pressable>
         )}
       </View>
-      {hint ? (
+      {error ? (
+        <AppText variant="caption" color="danger" accessibilityRole="alert">
+          {error}
+        </AppText>
+      ) : hint ? (
         <AppText variant="caption" color="textFaint">
           {hint}
         </AppText>
@@ -95,6 +100,7 @@ const styles = StyleSheet.create({
   },
   pill: { minHeight: sizes.touchLarge, borderRadius: radii.full, borderWidth: 1 },
   focused: { borderColor: palette.brand },
+  invalid: { borderColor: palette.danger },
   input: {
     ...typography.body,
     flex: 1,

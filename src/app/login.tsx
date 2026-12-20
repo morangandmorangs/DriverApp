@@ -14,6 +14,7 @@ import { space } from '@/constants/tokens';
 import { googleConfigured, useGoogleSignIn } from '@/data/google-auth';
 import { signIn, signInWithGoogle, signInWithPhone } from '@/data/session';
 import { phoneOtpAvailable } from '@/lib/phone-auth';
+import { phoneDigits, phoneError } from '@/lib/validation';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
@@ -77,8 +78,8 @@ export default function LoginScreen() {
         <>
           <Divider label="or use your phone" />
           <View style={styles.form}>
-            <TextField pill label="Phone number" icon="phone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={10} autoComplete="tel" prefix="+91" placeholder="10 digit mobile number" />
-            <PhoneOtpFlow phone={phoneOk ? phone.trim() : null} label="Text me a code" disabled={busy} onToken={(idToken) => signInWithPhone(idToken)} />
+            <TextField pill label="Phone number" icon="phone" value={phone} onChangeText={(t) => setPhone(phoneDigits(t))} error={phoneError(phone)} keyboardType="phone-pad" maxLength={10} autoComplete="tel" prefix="+91" placeholder="10 digit mobile number" />
+            <PhoneOtpFlow phone={phoneOk ? phone.trim() : null} label="Send OTP" disabled={busy} onToken={(idToken) => signInWithPhone(idToken)} />
           </View>
         </>
       ) : null}
